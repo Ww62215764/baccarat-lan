@@ -39,12 +39,14 @@ class Inventory:
             CREATE INDEX IF NOT EXISTS wallet_owner ON wallet_seats(owner);
             CREATE TABLE IF NOT EXISTS inventory_events(
                 seq INTEGER PRIMARY KEY, ref TEXT UNIQUE NOT NULL, kind TEXT NOT NULL,
-                created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, room INTEGER, shoe INTEGER, round_no INTEGER,
+                created TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, room INTEGER, shoe INTEGER, round_no INTEGER, shoe_hand INTEGER,
                 delta INTEGER NOT NULL, balance_before INTEGER, balance_after INTEGER,
                 floor_before INTEGER, floor_after INTEGER, detail TEXT);
             INSERT OR IGNORE INTO inventory_events(ref,kind,created,round_no,delta)
                 SELECT 'settle/'||id,'legacy',created,CAST(substr(id,instr(id,'/')+1) AS INTEGER),delta FROM ledger;
         """)
+        if 'shoe_hand' not in {row[1] for row in self.db.execute('PRAGMA table_info(inventory_events)')}:
+            self.db.execute('ALTER TABLE inventory_events ADD COLUMN shoe_hand INTEGER')
         key = folder/'inventory-admin-key.txt'
         if not key.exists():
             with key.open('x',encoding='utf8') as out:
@@ -178,13 +180,13 @@ class Inventory:
             account = self.db.execute('SELECT name FROM accounts WHERE id=?',(owner,)).fetchone() if owner else None
             entries.append(dict(player=account[0] if account else seat[:12],bets=bets,stake=stake,paid=paid,net=paid-stake))
         self.db.execute('''INSERT INTO inventory_events
-            (ref,kind,room,shoe,round_no,delta,balance_before,balance_after,floor_before,floor_after,detail)
-            VALUES(?,?,?,?,?,?,?,?,?,?,?)''',(f'{kind}/{table.session}/{table.round}',kind,getattr(table,'number',None),
-            table.shoe_number,table.round,delta,balance,balance+delta,floor,floor,json.dumps(entries)))
+            (ref,kind,room,shoe,round_no,shoe_hand,delta,balance_before,balance_after,floor_before,floor_after,detail)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?)''',(f'{kind}/{table.session}/{table.round}',kind,getattr(table,'number',None),
+            table.shoe_number,table.round,table.shoe_hand,delta,balance,balance+delta,floor,floor,json.dumps(entries)))
 
     def history(self, before=None):
         with self.lock:
-            cur = self.db.execute('''SELECT seq,kind,created,room,shoe,round_no,delta,balance_before,balance_after,
+            cur = self.db.execute('''SELECT seq,kind,created,room,shoe,round_no,shoe_hand,delta,balance_before,balance_after,
                 floor_before,floor_after,detail FROM inventory_events WHERE (? IS NULL OR seq<?)
                 ORDER BY seq DESC LIMIT 31''',(before,before))
             columns = [c[0] for c in cur.description]

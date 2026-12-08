@@ -112,12 +112,14 @@ def boundaries(folder):
     t.shoe.append(H['engine']['CUT_CARD'])
     assert not bet(t,k,{'B':1000})
     t.advance(t.deadline)
-    assert bet(t,k,{'B':1000}) and pool.snapshot()['available']==0
+    assert not bet(t,k,{'B':1000}) and pool.snapshot()['available']==0
+    assert bet(t,k,{'P':1000})
     finish(t)
     assert pool.snapshot()['balance']==1000 and t.tail
     shoe=t.shoe_number
     t.advance(t.deadline)
     assert t.phase=='shoePrep' and t.shoe_number==shoe+1 and not t.history
+    new_shoe,regular=t,k
     t,k=game('4 4 4 4 4 4 4 4')
     t.history.append(dict(result='P'))
     old_shoe = t.shoe.copy()
@@ -128,6 +130,16 @@ def boundaries(folder):
     assert t.shoe_number==number and t.shoe==old_shoe
     assert pool.snapshot()['balance']==1000 and pool.snapshot()['reserved']==0
     assert pool.db.execute('select count(*) from ledger').fetchone()==(1,)
+    refund=pool.history()['rows'][0]
+    assert refund['kind']=='refund' and refund['shoe_hand']==2
+    new_shoe.advance(new_shoe.deadline)
+    new_shoe.shoe=['4♠']*20
+    assert not bet(new_shoe,regular,{'B':1000})
+    finish(new_shoe)
+    recorded=pool.history()['rows'][0]
+    view=new_shoe.snapshot(regular,new_shoe.since)
+    assert recorded['shoe']==view['shoe']==2 and recorded['shoe_hand']==view['shoeHand']==1
+    assert recorded['round_no']==new_shoe.round>1
     print('floor, late confirmation, cut card and refund ok')
     pool.db.close()
 

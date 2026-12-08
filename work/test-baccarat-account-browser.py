@@ -59,6 +59,11 @@ def test(folder):
                 assert player.evaluate("fetch('/B108/api/state').then(r=>r.json()).then(x=>x.state.balance)")==1000
                 player.goto(base+'/')
                 expect(player.locator('#account')).to_contain_text('phone-tester')
+                funding.get_by_role('button',name='新订单').click()
+                funding.get_by_label('积分',exact=True).fill('1000')
+                funding.get_by_role('button',name='确认加分').click()
+                expect(funding.locator('output')).to_contain_text('入账后余额 2,000')
+                expect(player.locator('#account')).to_contain_text('2,000',timeout=8000)
                 player.get_by_role('button',name='退出账号').click()
                 player.wait_for_url(base+'/login')
                 assert player.evaluate("fetch('/account/me').then(r=>r.status)")==401

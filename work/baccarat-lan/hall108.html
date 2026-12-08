@@ -120,6 +120,22 @@ async function sync(){
  finally{setTimeout(sync,document.hidden?4000:500)}
 }
 const account=document.querySelector('#account span'),logout=document.querySelector('#account button');
-fetch('/account/me').then(r=>r.json()).then(s=>{if(s.name)account.textContent=s.name+' · '+s.balance.toLocaleString()+' 积分'}).catch(()=>{});
+let readingBalance=false;
+async function refreshBalance(){
+ if(document.hidden||readingBalance)return;
+ readingBalance=true;
+ try{
+  const response=await fetch('/account/me',{cache:'no-store'});
+  if(!response.ok)return;
+  const wallet=await response.json();
+  const label=wallet.name+' · '+wallet.balance.toLocaleString()+' 积分';
+  if(account.textContent!==label)account.textContent=label;
+ }catch{ /* Keep the last confirmed balance until the next refresh. */ }
+ finally{readingBalance=false}
+}
+refreshBalance();
+setInterval(refreshBalance,3000);
+document.addEventListener('visibilitychange',refreshBalance);
+addEventListener('pageshow',e=>{if(e.persisted)refreshBalance()});
 logout.onclick=async()=>{logout.disabled=true;try{const r=await fetch('/account/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(r.ok)location.replace('/login');else account.textContent=(await r.json()).error||'请稍后再试'}catch{account.textContent='连接中断，请重试'}finally{logout.disabled=false}};
 sync()</script></html>

@@ -202,8 +202,8 @@ try {
       assert.equal((await spectator()).state.phase,'banker','no one else can skip this bettor');
       await network(false);
     }
-    const ready = count => `!document.querySelector('#squeeze-zone').hidden && !document.querySelector('#squeeze-zone').inert &&
-      document.querySelector('#squeeze').contentDocument.querySelectorAll('[data-squeeze]').length===${count}`;
+    const ready = count => `document.querySelector('#squeeze-zone')?.hidden===false && !document.querySelector('#squeeze-zone').inert &&
+      document.querySelector('#squeeze')?.contentDocument?.querySelectorAll('[data-squeeze]').length===${count}`;
     await wait(ready(2),'both banker cards return after reconnect');
     assert(await evaluate(`getComputedStyle(document.querySelector('.dealer-breath')).animationPlayState==='paused' &&
       document.querySelector('.dealer-lids').getAnimations().length===0`),'the dealer stays still during a personal peel');

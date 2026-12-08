@@ -29,7 +29,8 @@ async function loadHistory(append=false){
   for(const row of page.rows){
    const entry=document.createElement('div');entry.className='entry';
    const label=({config:'人工调账',settle:'牌局结算',refund:'撤局退款',legacy:'历史结算'})[row.kind];
-   const name=[row.room?'B'+String(row.room).padStart(3,'0'):'',row.shoe?'第'+row.shoe+'靴':'',row.round_no?'第'+row.round_no+'局':'',label].filter(Boolean).join(' · ');
+   const hand=row.shoe_hand!=null?'第'+row.shoe_hand+'局':row.round_no!=null?'累计局号 '+row.round_no:'';
+   const name=[row.room?'B'+String(row.room).padStart(3,'0'):'',row.shoe?'第'+row.shoe+'靴':'',hand,label].filter(Boolean).join(' · ');
    const stamp=new Date(row.created.replace(' ','T')+'Z').toLocaleString('zh-CN');
    entry.textContent=name+'　'+(row.delta>0?'+':'')+amount(row.delta);
    const meta=document.createElement('small');meta.textContent=stamp+(row.kind==='legacy'?' · 旧版仅记录净额':' · 库存 '+amount(row.balance_before)+' → '+amount(row.balance_after)+' · 水位 '+amount(row.floor_before)+' → '+amount(row.floor_after));entry.append(meta);

@@ -92,6 +92,13 @@ def check(folder):
     t=tables[winner]
     while t.phase!='banker':
         t.advance(t.deadline)
+    original=dict(round=t.round,bets={'B':1000})
+    seq=t.journal_seq
+    status,_,receipt=call(target+'api/bet',again,original)
+    assert status==200 and receipt['state']['confirmed']==original['bets']
+    assert receipt['state']['balance']==87800 and t.journal_seq==seq
+    assert call(target+'api/bet',again,{**original,'bets':{'P':1000}})[0]==409
+    assert call(target+'api/bet',observer,original)[0]==409
     state=call(target+'api/state',client)[2]['state']
     assert state['canSqueeze'] and len(state['squeeze'])==2
     assert call(target+'api/done',client,dict(round=t.round,phase=t.phase))[0]==200
@@ -99,6 +106,9 @@ def check(folder):
         t.advance(t.deadline)
     assert call('/',client)[0]==call(other,client)[0]==200
     assert call(target+'api/state',client)[2]['state']['balance']==88800
+    assert call(target+'api/bet',again,original)[0]==200
+    t.advance(t.deadline)
+    assert call(target+'api/bet',again,original)[0]==409
 
     assert call(other+'api/state',again)[2]['state']['balance']==88800
     assert call('/account/logout',client,{})[0]==200

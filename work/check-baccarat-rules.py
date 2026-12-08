@@ -50,7 +50,8 @@ for i in range(2):
     table.advance(table.deadline)
 assert table.phase == 'player'
 assert all(table.snapshot(player,table.since)['net'] is None for player in (a,b,c,d))
-assert table.bet(b,{'round':1,'bets':{'B':100}})
+assert table.bet(b,{'round':1,'bets':{'B':100}}) is None
+assert table.bet(b,{'round':1,'bets':{'P':100}})
 for phase in ('player','banker','playerThird','bankerThird'):
     now = table.since + 1.5
     table.visit(a,now)

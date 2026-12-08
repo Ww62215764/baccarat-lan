@@ -277,6 +277,10 @@ class Table:
     def online_players(self, now):
         return sum(not p.get('bot') and now - p['seen'] <= 8 for p in self.players.values())
 
+    @property
+    def shoe_hand(self):
+        return len(self.history) + (0 if self.phase == 'result' else 1)
+
     def snapshot(self, token, now):
         p, b, wait = [], [], []
         eligible = self.can_squeeze(token)
@@ -290,7 +294,7 @@ class Table:
             if eligible:
                 side, start, end = SQUEEZE_GROUPS[self.phase]
                 wait = self.hand[side][start:end]
-        return {'session': self.session, 'round': self.round, 'shoe': self.shoe_number, 'phase': self.phase,
+        return {'session': self.session, 'round': self.round, 'shoe': self.shoe_number, 'shoeHand': self.shoe_hand, 'phase': self.phase,
                 'cutCardTailRange': CUT_CARD_TAIL_RANGE, 'limits': [self.minimum, self.maximum],
                 'remaining': max(0, round((self.deadline - now) * 1000)),
                 'shoeSetup': SHOE_TIMING if self.phase == 'shoePrep' else None,
@@ -316,17 +320,19 @@ class Table:
         return self.players[token]['balance']
 
     def bet(self, token, body):
-        if body.get('round') != self.round or self.phase != 'betting':
+        if type(body.get('round')) is not int or body['round'] != self.round:
             return '本局已经封盘。'
         bets = body.get('bets')
         if token in self.stakes and isinstance(bets, dict) and all(type(v) is int for v in bets.values()) and self.stakes[token] == bets:
             return None
+        if self.phase != 'betting':
+            return '本局已经封盘。'
         if not isinstance(bets, dict) or not bets or not set(bets) <= BET_KEYS or any(
             type(value) is not int or value < self.minimum or value % self.minimum for value in bets.values()
         ):
             return '请选择筹码和投注位置。'
         if token in self.stakes:
-            return None if self.stakes[token] == bets else '本局已确认投注。'
+            return '本局已确认投注。'
         stake = sum(bets.values())
         if stake > self.maximum or stake > self.spendable(token):
             return '超出桌限或测试积分余额。'

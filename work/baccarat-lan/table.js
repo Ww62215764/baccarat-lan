@@ -324,12 +324,27 @@ function noteScope(snapshot) {
   return snapshot.session+(snapshot.walletScope ? '.'+snapshot.walletScope : '');
 }
 
+function peelNoteFrom(storage, snapshot) {
+  const prefix = 'baccarat.peel.'+noteScope(snapshot);
+  const keys = [prefix+'.'+snapshot.round+'.'+snapshot.phase, prefix];
+  if (!snapshot.walletScope) keys.push('baccarat.peel');
+  for (const key of keys) {
+    const note = JSON.parse(storage.getItem(key));
+    if (note?.session === snapshot.session && note.round === snapshot.round && note.value?.phase === snapshot.phase) {
+      return note;
+    }
+  }
+}
+
 function readRoundNote(name, snapshot) {
   if (name === 'peel') {
-    try {
-      const note = JSON.parse(localStorage.getItem('baccarat.peel.'+noteScope(snapshot)));
-      if (note?.round === snapshot.round) return note.value;
-    } catch { /* Try this tab's previous record. */ }
+    let shared, fallback;
+    try { shared = peelNoteFrom(localStorage,snapshot); } catch { /* Storage can be unavailable. */ }
+    try { fallback = peelNoteFrom(sessionStorage,snapshot); } catch { /* Keep shared progress. */ }
+    if (!fallback) return shared?.value;
+    if (!shared) return fallback.value;
+    const latest = (fallback.savedAt ?? 0) > (shared.savedAt ?? 0) ? fallback : shared;
+    return {...latest.value,shown:[...new Set([...(shared.value.shown ?? []),...(fallback.value.shown ?? [])])]};
   }
   try {
     const key = 'baccarat.'+name;
@@ -343,14 +358,29 @@ function readRoundNote(name, snapshot) {
   } catch { /* The table also works without browser storage. */ }
 }
 
+function savePeelNote(storage, snapshot, value) {
+  const prefix = 'baccarat.peel.'+noteScope(snapshot)+'.';
+  const key = prefix+snapshot.round+'.'+snapshot.phase;
+  if (!storage.getItem(key)) {
+    // A resumed old tab may clean up its past, never a later round or another account.
+    for (let i=storage.length-1; i>=0; i--) {
+      const stored = storage.key(i);
+      if (stored?.startsWith(prefix) && Number(stored.slice(prefix.length).split('.')[0]) < snapshot.round) {
+        storage.removeItem(stored);
+      }
+    }
+  }
+  storage.setItem(key,JSON.stringify({session:snapshot.session,round:snapshot.round,savedAt:Date.now(),value}));
+}
+
 function writeRoundNote(name, value) {
   if (name === 'peel') {
-    try {
-      const previous = readRoundNote(name,state);
-      if (previous?.phase === value.phase && Array.isArray(previous.shown)) value.shown = [...new Set([...previous.shown,...value.shown])];
-      localStorage.setItem('baccarat.peel.'+noteScope(state),JSON.stringify({session:state.session,round:state.round,value}));
-      return;
-    } catch { /* Use tab storage if persistent storage is unavailable. */ }
+    if (value.phase !== state.phase) return;
+    const previous = readRoundNote(name,state);
+    if (previous?.shown) value.shown = [...new Set([...previous.shown,...value.shown])];
+    try { savePeelNote(localStorage,state,value); return; } catch { /* Try this tab. */ }
+    try { savePeelNote(sessionStorage,state,value); } catch { /* In-memory play continues. */ }
+    return;
   }
   try {
     const key = 'baccarat.'+name+'.'+noteScope(state);
@@ -1308,7 +1338,7 @@ function renderPhase() {
   }
   setText($('#shoe'),String(state.shoe));
   const handInShoe = state.history.length + (state.phase === 'result' ? 0 : 1);
-  setText($('#round'),String(Object.hasOwn(state,'shoeSetup') ? handInShoe : state.round));
+  setText($('#round'),String(state.shoeHand ?? (Object.hasOwn(state,'shoeSetup') ? handInShoe : state.round)));
   // The first robot server has three assigned seats and predates the botSeats field.
   const seats = (state?.online ?? 0) + (state?.botSeats ?? (state?.publicBets ? 3 : 0));
   setText($('#online'),connected ? format(seats) + ' 人' : '—');
