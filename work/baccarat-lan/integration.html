@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>内网测试接口手册</title>
+<style>*{box-sizing:border-box}body{font:16px/1.6 system-ui,sans-serif;margin:0;background:#f4f6f4;color:#162f2c}main{max-width:52rem;margin:auto;padding:2rem 1.15rem 4rem}h1{line-height:1.2}h2{margin-top:2rem;padding-bottom:.2rem;border-bottom:1px solid #b8c6c1}a{color:#175749}pre,code{font: .9rem/1.6 Consolas,monospace;overflow-wrap:anywhere}pre{white-space:pre-wrap;background:#16352f;color:#f1ead3;padding:1rem;border-radius:.4rem}dt{font-weight:bold;margin-top:.65rem}dd{margin:0}nav a{display:inline-block;margin-right:1rem}</style>
+<main><h1>内网测试接口手册</h1><p>用于创建测试账号、增加积分和核对订单。外部平台的商户鉴权、转账与对账协议待双方确定。</p>
+<nav><a href="#create">创建账号</a><a href="#credit">加分与查单</a><a href="#play">登录游戏</a><a href="#errors">错误处理</a></nav>
+<h2 id="create">创建零余额账号</h2><p>管理员通过 HTTPS 调用。以下路径相对于当前站点。写请求使用 JSON。管理密钥仅交给内网管理端。</p>
+<pre>POST /admin/inventory/accounts
+Authorization: Bearer &lt;内网管理密钥&gt;
+Content-Type: application/json
+
+{"name":"qa_player","password":"&lt;自设的测试密码&gt;"}</pre>
+<p>账号名为 3–40 位字母、数字、点、下划线或短横线，登录时忽略大小写。密码为 8–128 个字符。成功返回 <code>{"name":"qa_player","balance":0}</code>。相同账号名重复创建会返回 409。</p>
+<h2 id="credit">增加积分与查询订单</h2><p>沿用管理请求头。每笔新的加分使用唯一订单号，长度 8–64，可用字母、数字、下划线、短横线。积分为正整数，单笔及累计入分上限均为一万亿。</p>
+<pre>POST /admin/inventory/credits
+
+{"name":"qa_player","amount":1000,"order":"qa-topup-0001"}</pre>
+<pre>{"order":"qa-topup-0001","name":"qa_player","amount":1000,
+ "balance_after":1000,"status":"posted"}</pre>
+<p>请求超时，先按原订单号查单。已入账即可结束。未查到可用原订单号、原账号和原金额重试。重复提交返回同一回执。回执的余额是该笔入账时的余额。</p>
+<pre>GET /admin/inventory/orders/qa-topup-0001
+GET /admin/inventory/accounts/balance?name=qa_player</pre>
+<p>第一项返回原回执，第二项返回账号名与当前可用积分。两项都需要管理密钥。</p>
+<h2 id="play">登录游戏</h2><p>手机打开大厅，用测试账号与密码登录。108 桌共用账号余额。已确认且未结算的注单会把玩家带回原桌。</p>
+<pre>POST /account/login
+Content-Type: application/json
+
+{"name":"qa_player","password":"&lt;账号密码&gt;"}</pre>
+<p>成功返回 200 和安全会话 Cookie，有效期 30 天。后续同站请求携带此 Cookie。<code>GET /account/me</code> 查询自己的账号与余额。<code>POST /account/logout</code> 提交空 JSON 对象退出，如有未结注单需先等结算。</p>
+<h2 id="errors">错误处理</h2><dl><dt>400</dt><dd>登录资料错误或登录请求格式有误。</dd><dt>401</dt><dd>玩家会话缺失、已过期或已退出。重新登录后继续。</dd><dt>403</dt><dd>管理密钥无效，或请求需要 HTTPS。</dd><dt>404</dt><dd>账号或订单不存在。</dd><dt>409</dt><dd>检查返回的 error。常见原因有账号名重复、订单与原交易不一致、无效金额、字段错误或存在未结注单。</dd><dt>503</dt><dd>服务暂不可用。加分恢复后按原订单核对并重试。</dd></dl>
+<p><a href="/admin/inventory">进入内网管理后台</a></p></main></html>

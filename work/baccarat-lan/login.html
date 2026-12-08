@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>玩家登录 · 百家乐大厅</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#102535;color:#f2ead7;font:16px/1.55 system-ui,sans-serif}main{width:min(100%,25rem);padding:2rem}h1{font-size:2rem;margin:0 0 .25rem}p{margin:0 0 1.6rem;color:#bbcad2}label{display:block;margin:.9rem 0}input,button{font:inherit;width:100%;border-radius:.5rem;padding:.75rem}input{background:#152f42;border:1px solid #778988;color:#fff}button{border:0;margin-top:.6rem;background:#eacf93;color:#1d201c;font-weight:bold}output{display:block;margin-top:1rem;color:#ffdeb1}
+</style><main><h1>玩家登录</h1><p>使用管理员创建的测试账号进入大厅。</p>
+<form id="login"><label>账号<input name="name" required autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40"></label><label>密码<input type="password" name="password" required autocomplete="current-password" maxlength="128"></label><button>进入游戏</button><output role="status"></output></form></main>
+<script>
+const form=document.querySelector('form'),button=form.querySelector('button'),message=form.querySelector('output');
+form.onsubmit=async event=>{
+ event.preventDefault();if(button.disabled)return;button.disabled=true;message.textContent='';
+ try{
+  const res=await fetch('/account/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+  const data=await res.json();if(!res.ok)throw Error(data.error||'暂时无法登录，请重试');
+  const next=new URLSearchParams(location.search).get('next')||'/';
+  location.replace(/^\/(?:B\d{3}\/|\?return=table)?$/.test(next)?next:'/');
+ }catch(e){message.textContent=e.message;button.disabled=false}
+};
+</script></html>

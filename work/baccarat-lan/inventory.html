@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>共享库存管理</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c211e;color:#f0f4ed;font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:8vh auto;padding:20px}h1{margin:0;font-size:30px}p{color:#bfd0c6}section,form{margin:20px 0;padding:22px;border:1px solid #44635a;border-radius:12px;background:#18342e}label{display:grid;gap:5px;margin-bottom:14px}input,button{font:inherit;padding:10px 12px;border-radius:6px}input{width:100%;background:#102923;color:white;border:1px solid #648275}button{background:#eed39c;color:#252419;border:0;cursor:pointer}dl{display:grid;grid-template-columns:1fr auto;gap:8px}dd{font-variant-numeric:tabular-nums}output{display:block;margin-top:12px;color:#ffe3a8}[hidden]{display:none}
+.entry{padding:12px 0;border-bottom:1px solid #44635a}.entry small{display:block;color:#bfd0c6}#history button{margin-right:8px}summary{cursor:pointer}
+</style><main><h1>共享库存管理</h1><p>108 桌共用 · 测试积分</p>
+<form id="login"><label>管理密钥<input type="password" id="key" required autocomplete="off"></label><button>进入后台</button></form>
+<section id="panel" hidden><h2>库存余额</h2><dl><dt>当前库存</dt><dd id="balance"></dd><dt>保底水位</dt><dd id="floor"></dd><dt>未结注单赔付预留</dt><dd id="reserved"></dd><dt>可用赔付额度</dt><dd id="available"></dd></dl><button id="edit">调整库存</button></section>
+<form id="settings" hidden><label>设置当前库存<input id="amount" type="number" min="0" max="1000000000000" step="1" required></label><label>设置保底水位<input id="minimum" type="number" min="0" max="1000000000000" step="1" required></label><button>保存设置</button> <button type="button" id="cancel">取消</button></form><output id="msg" role="status"></output>
+<section id="accounts" hidden><h2>玩家账号</h2>
+<form id="new-player"><label>账号名<input name="name" autocomplete="off" pattern="[A-Za-z0-9_.\-]{3,40}" required></label><label>登录密码<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><button>创建零余额账号</button><output role="status"></output></form>
+<form id="credit"><label>加分账号<input name="name" required></label><label>积分<input name="amount" type="number" min="1" max="1000000000000" step="1" required></label><label>订单号<input name="order" required pattern="[A-Za-z0-9_\-]{8,64}"></label><button>确认加分</button> <button type="button" id="lookup">查此订单</button> <button type="button" id="new-order">新订单</button><output role="status"></output></form>
+<a style="color:#eed39c" href="/docs/testing">内网测试接口手册</a></section>
+<section id="history" hidden><h2>库存流水</h2><button id="recent">最新记录</button><div id="events"></div><button id="older" hidden>更早记录</button></section>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+let token='',latest,revision;
+
+let before=null;
+const amount=v=>v==null?'未记录':v.toLocaleString('zh-CN');
+async function loadHistory(append=false){
+ el('recent').disabled=el('older').disabled=true;
+ try{
+  const r=await fetch('/admin/inventory/history'+(append?'?before='+before:''),{cache:'no-store',headers:{Authorization:'Bearer '+token}});
+  if(!r.ok)throw Error('流水读取失败，可点最新记录重试');
+  const page=await r.json(),list=el('events');
+  if(!append)list.replaceChildren();
+  if(!page.rows.length&&!append)list.textContent='暂无记录';
+  for(const row of page.rows){
+   const entry=document.createElement('div');entry.className='entry';
+   const label=({config:'人工调账',settle:'牌局结算',refund:'撤局退款',legacy:'历史结算'})[row.kind];
+   const name=[row.room?'B'+String(row.room).padStart(3,'0'):'',row.shoe?'第'+row.shoe+'靴':'',row.round_no?'第'+row.round_no+'局':'',label].filter(Boolean).join(' · ');
+   const stamp=new Date(row.created.replace(' ','T')+'Z').toLocaleString('zh-CN');
+   entry.textContent=name+'　'+(row.delta>0?'+':'')+amount(row.delta);
+   const meta=document.createElement('small');meta.textContent=stamp+(row.kind==='legacy'?' · 旧版仅记录净额':' · 库存 '+amount(row.balance_before)+' → '+amount(row.balance_after)+' · 水位 '+amount(row.floor_before)+' → '+amount(row.floor_after));entry.append(meta);
+   if(row.detail.length){const box=document.createElement('details'),title=document.createElement('summary');title.textContent='真人注单 '+row.detail.length+' 笔';box.append(title);
+    for(const slip of row.detail){const line=document.createElement('div');const bets=Object.entries(slip.bets).map(([k,v])=>({P:'闲',B:'庄',PP:'闲对',BP:'庄对',S6:'幸运六',T:'和'})[k]+' '+amount(v));line.textContent=slip.player+' · '+bets.join('、')+' · 返还 '+amount(slip.paid)+' · 净额 '+amount(slip.net);box.append(line)}entry.append(box)}
+   list.append(entry)
+  }
+  before=page.before;el('older').hidden=before==null;
+ }catch(e){el('msg').textContent=e.message}finally{el('recent').disabled=el('older').disabled=false}
+}
+el('recent').onclick=()=>loadHistory();el('older').onclick=()=>loadHistory(true);
+async function request(data){
+ const r=await fetch('/admin/inventory/state',{method:data?'POST':'GET',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});
+ if(r.status===403)throw Error('管理密钥无效');
+ const s=await r.json();if(!r.ok)throw Error(s.error||'读取失败');
+ latest=s;for(const k of ['balance','floor','reserved','available'])el(k).textContent=s[k]===null?'待设置':s[k].toLocaleString('zh-CN');
+}
+function edit(){revision=latest.revision;el('amount').value=latest.balance??'';el('minimum').value=latest.floor;el('settings').hidden=false;el('amount').focus()}
+el('login').onsubmit=async e=>{e.preventDefault();token=el('key').value.trim();try{await request();el('key').value='';el('login').hidden=true;el('panel').hidden=false;el('accounts').hidden=false;el('history').hidden=false;el('msg').textContent='';if(latest.balance===null)edit();await loadHistory()}catch(err){el('msg').textContent=err.message}};
+el('edit').onclick=edit;el('cancel').onclick=()=>el('settings').hidden=true;
+el('settings').onsubmit=async e=>{e.preventDefault();try{await request({balance:Number(el('amount').value),floor:Number(el('minimum').value),revision});el('settings').hidden=true;el('msg').textContent='设置已保存';await loadHistory()}catch(err){el('msg').textContent=err.message;try{await request();edit()}catch{}}};
+setInterval(()=>{if(!el('panel').hidden&&el('settings').hidden)request().catch(e=>el('msg').textContent=e.message)},2500)
+async function adminCall(path,body){
+ const r=await fetch('/admin/inventory/'+path,{method:body?'POST':'GET',cache:'no-store',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
+ const data=await r.json();if(!r.ok)throw Error(r.status===404?'未查到这笔订单':data.error||'请求失败');return data
+}
+const create=el('new-player'),credit=el('credit'),fields=credit.elements,msg=credit.querySelector('output'),submit=credit.querySelector('button');
+create.onsubmit=async e=>{e.preventDefault();const btn=create.querySelector('button'),out=create.querySelector('output');btn.disabled=true;
+ try{const result=await adminCall('accounts',Object.fromEntries(new FormData(create)));out.textContent=result.name+' 已创建，余额 0';create.reset();if(!fields.name.value)fields.name.value=result.name}
+ catch(err){out.textContent=err.message}finally{btn.disabled=false}};
+function payload(){return {name:fields.name.value.trim(),amount:Number(fields.amount.value),order:fields.order.value}}
+function keep(){try{sessionStorage.setItem('admin.credit.order',JSON.stringify(payload()))}catch{}}
+function lockFields(locked){for(const key of ['name','amount','order'])fields[key].readOnly=locked}
+function fresh(){fields.order.value=crypto.randomUUID();fields.amount.value='';lockFields(false);submit.disabled=false;msg.textContent='';keep()}
+function receipt(data){msg.textContent=data.order+' · '+data.name+' 已入账 '+amount(data.amount)+'，入账后余额 '+amount(data.balance_after);submit.disabled=true;lockFields(true)}
+try{const saved=JSON.parse(sessionStorage.getItem('admin.credit.order'));if(saved?.order){fields.order.value=saved.order;fields.name.value=saved.name;fields.amount.value=saved.amount||''}else fresh()}catch{fresh()}
+credit.oninput=keep;el('new-order').onclick=fresh;
+el('lookup').onclick=async()=>{try{receipt(await adminCall('orders/'+encodeURIComponent(fields.order.value)))}catch(e){msg.textContent=e.message}};
+credit.onsubmit=async e=>{e.preventDefault();if(submit.disabled)return;submit.disabled=true;el('lookup').disabled=el('new-order').disabled=true;lockFields(true);keep();
+ try{receipt(await adminCall('credits',payload()))}catch(err){msg.textContent=err.message+'。请先查单，或用原订单重试。';submit.disabled=false;lockFields(false)}finally{el('lookup').disabled=el('new-order').disabled=false}};
+</script></html>

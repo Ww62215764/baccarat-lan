@@ -1,0 +1,86 @@
+<div id="squeeze-lab">
+  <main class="lab">
+    <!-- practice-only -->
+    <header class="lab-header">
+      <div><span class="eyebrow">翡翠牌室</span><h1>咪牌</h1></div>
+      <div class="revealed-rack" aria-label="已亮開的牌">
+        <div data-collected="0"></div><div data-collected="1"></div>
+      </div>
+      <button type="button" data-reset disabled>重新咪</button>
+    </header>
+    <!-- /practice-only -->
+    <div class="touch-pad" data-layout="pair" aria-label="咪牌桌面">
+      <div class="card-stage">
+        <div class="card-slot">
+          <div class="card-holder"></div>
+          <button type="button" data-turn="0" disabled aria-label="第一張牌轉 90 度">↻<span>90°</span></button>
+          <p class="card-hint" aria-live="polite"></p>
+        </div>
+        <div class="card-slot">
+          <div class="card-holder"></div>
+          <button type="button" data-turn="1" disabled aria-label="第二張牌轉 90 度">↻<span>90°</span></button>
+          <p class="card-hint" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+    <div class="lab-controls">
+      <div>
+        <p data-status aria-live="polite">載入牌面中</p>
+        <p id="squeeze-lab-help">兩張可同時掀。雙指咪一張時，一指壓住，另一指掀。</p>
+      </div>
+      <!-- practice-only -->
+      <button type="button" data-next hidden>換兩張</button>
+      <!-- /practice-only -->
+    </div>
+  </main>
+</div>
+<style>
+#squeeze-lab {color-scheme:dark;color:#f3ecdb;font:14px/1.45 Inter,"PingFang TC","Microsoft JhengHei",sans-serif}
+#squeeze-lab * {box-sizing:border-box}
+#squeeze-lab [hidden] {display:none !important}
+#squeeze-lab .lab {max-width:710px;margin-inline:auto;border:1px solid #927550;border-radius:17px;background:#231917;overflow:hidden;container-type:inline-size}
+#squeeze-lab .lab-header,#squeeze-lab .lab-controls {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 15px}
+#squeeze-lab .lab-header {display:grid;grid-template-columns:1fr auto 1fr;min-height:75px;gap:6px;padding-block:8px;border-bottom:1px solid #8b7150;background:linear-gradient(125deg,#4b202a,#251719 76%)}
+#squeeze-lab .lab-header [data-reset] {justify-self:end}
+#squeeze-lab .revealed-rack {display:grid;grid-template-columns:repeat(2,38px);gap:5px;height:57px;align-items:center;justify-items:center}
+#squeeze-lab .revealed-rack img {display:block;width:38px;height:57px;object-fit:contain;filter:drop-shadow(0 3px 4px #140d0b85)}
+#squeeze-lab .eyebrow {display:block;color:#edc884;font-size:11px;letter-spacing:.12em}
+#squeeze-lab h1 {margin:1px 0;font:700 24px/1.05 "Songti TC","PMingLiU",serif;letter-spacing:.09em}
+#squeeze-lab p {margin:0}
+#squeeze-lab button {font:inherit;min-height:44px;cursor:pointer;color:#ffdd99;background:#291d1a;border:1px solid #a68757;border-radius:8px;padding:6px 10px;white-space:nowrap}
+#squeeze-lab button:hover:not(:disabled) {border-color:#f0cd86}
+#squeeze-lab button:disabled {opacity:.5;cursor:default}
+#squeeze-lab button:focus-visible {outline:2px solid #a5d4ff;outline-offset:3px}
+#squeeze-lab .touch-pad {--card-width:min(179px,calc((100cqw - 40px) / 3));--card-height:calc(var(--card-width) * 1.5);position:relative;isolation:isolate;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:repeating-linear-gradient(38deg,transparent 0 2px,#ffffff05 2px 3px),radial-gradient(ellipse at 50% 40%,#306849,#173f32 67%,#10291f)}
+#squeeze-lab .touch-pad::before {content:"";position:absolute;pointer-events:none;inset:9% -36% -55%;border:1px solid #dbc88c53;border-radius:50%;box-shadow:0 0 0 6px #dbc88c16,0 0 0 7px #dbc88c37}
+#squeeze-lab .card-stage {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:16px 8px 12px}
+#squeeze-lab .card-slot {display:grid;grid-template-rows:var(--card-height) 44px 18px;justify-items:center;align-items:center;gap:4px;min-width:0}
+#squeeze-lab .card-slot[data-cleared] {visibility:hidden;pointer-events:none}
+#squeeze-lab .touch-pad[data-layout="single"] {--card-width:min(193px,calc((100cqw - 80px) / 1.5))}
+#squeeze-lab .touch-pad[data-layout="single"] .card-stage {grid-template-columns:minmax(0,1fr)}
+#squeeze-lab .touch-pad[data-layout="single"] .card-slot[data-cleared] {display:none}
+#squeeze-lab .touch-pad[data-layout="finished"] {display:none}
+#squeeze-lab .card-holder {display:grid;place-items:center;width:var(--card-height);height:var(--card-height);min-width:0;min-height:0}
+#squeeze-lab .card-slot:has([data-dragging="true"]) {z-index:1}
+#squeeze-lab [data-turn] {position:relative;width:46px;height:44px;padding:3px;line-height:17px;font-size:20px;border-radius:10px;touch-action:manipulation}
+#squeeze-lab [data-turn] span {display:block;font-size:12px;line-height:12px}
+#squeeze-lab .card-hint {min-height:18px;color:#f1d397;font-size:12px;text-align:center}
+#squeeze-lab .squeeze-card {position:relative;display:block;width:var(--card-width);height:var(--card-height);transform:rotate(var(--turn,0deg));touch-action:none}
+#squeeze-lab button.squeeze-card {border:0;border-radius:10px;background:transparent;padding:0;cursor:grab}
+#squeeze-lab button.squeeze-card:active {cursor:grabbing}
+#squeeze-lab button.squeeze-card[data-dragging="true"]:focus-visible {outline:0}
+#squeeze-lab .peel-surface {position:absolute;inset:0;pointer-events:none}
+#squeeze-lab .peel-surface canvas {position:absolute;max-width:none;pointer-events:none}
+#squeeze-lab .peel-surface canvas[data-renderer="webgl"] {filter:drop-shadow(0 4px 6px #07150eb0)}
+#squeeze-lab .lab-controls {min-height:58px;align-items:center}
+#squeeze-lab [data-status] {font-weight:650}
+#squeeze-lab [data-status]:empty {display:none}
+#squeeze-lab #squeeze-lab-help {margin-top:3px;color:#d1bfb2;font-size:11px}
+#squeeze-lab [data-next] {background:#f2ce8a;color:#302015}
+@container (max-width:610px) {
+  #squeeze-lab .touch-pad {--card-width:clamp(101px,min(calc((100cqw - 70px) / 1.5),calc((100svh - 185px) / 3)),164px)}
+  #squeeze-lab .card-stage {grid-template-columns:minmax(0,1fr);gap:7px;padding:9px 10px 7px}
+  #squeeze-lab .card-slot {grid-template-columns:minmax(0,1fr) 46px;grid-template-rows:var(--card-height) 18px;column-gap:8px;row-gap:2px}
+  #squeeze-lab .card-hint {grid-column:1;grid-row:2}
+}
+</style>

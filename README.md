@@ -1,0 +1,34 @@
+# Baccarat LAN
+
+108 桌内网百家乐测试项目。玩家用账号登录，在手机大厅查看五条路单，进桌下注和咪牌。各桌共用账号积分和库存。
+
+## 项目入口
+
+- `work/baccarat-hall.py` 启动大厅和桌台，处理账号会话、断线重连和牌局恢复。
+- `work/baccarat-lan.py` 实现发牌、补牌、咪牌阶段和赔付规则。
+- `work/baccarat-inventory.py` 保存账号、积分订单、库存流水和桌台增量存档。
+- `work/baccarat-lan/` 包含大厅、桌台、管理后台和已打包的牌面、荷官及语音资源。[内网接口手册](work/baccarat-lan/integration.html)
+
+## 内网运行
+
+当前版本使用 Windows 和 Python，服务绑定测试机的局域网地址 `192.168.88.176`。在其他主机部署时，需要调整大厅和旧链接跳转服务的绑定地址，并配置具有相应地址的 TLS 证书。
+
+在项目根目录运行以下 PowerShell 命令。首次启动前设置 `BACCARAT_TLS_CERT`、`BACCARAT_TLS_KEY` 指向本机证书和私钥，或使用服务数据目录中已有的 `admin-tls/server.pem` 和 `admin-tls/server.key`。
+
+```powershell
+$checkpoint = Join-Path $env:LOCALAPPDATA 'BaccaratHall/hall-8777.json'
+python work/baccarat-hall.py --port 8777 --checkpoint $checkpoint
+```
+
+已有存档时，在上述启动命令末尾加上 `--resume`。玩家从 `/` 登录，管理员在 `/admin/inventory` 建号和加分，`/docs/testing` 提供内网接口说明。运行数据和管理凭据由服务保存在本机数据目录。
+
+## 隔离测试
+
+```powershell
+python work/check-baccarat-rules.py
+python work/test-baccarat-settlement.py
+python work/test-baccarat-room-recovery.py
+python work/test-baccarat-accounts.py
+node work/check-baccarat-roads.mjs
+node work/check-baccarat-round-notes.mjs
+```
