@@ -1,0 +1,219 @@
+{
+  "snapshot": "606-Baccarat-1F",
+  "date": "2026-12-16",
+  "variants": "public-example-settings",
+  "routes": {
+    "cn": {
+      "label": "国内",
+      "baseURL": "https://cn.example.invalid/606/game/",
+      "assetURL": "https://cn.example.invalid/606/game/hall-2f0be27ed2c501/",
+      "entry": "client/entries/cn.js"
+    },
+    "h5": {
+      "label": "海外",
+      "baseURL": "https://h5.example.invalid/",
+      "assetURL": "https://h5.example.invalid/floor484/hall-2f0be27ed2c501/",
+      "entry": "client/entries/h5.js"
+    },
+    "backup": {
+      "label": "备用",
+      "baseURL": "https://backup.example.invalid/606/game/",
+      "assetURL": "https://backup.example.invalid/floor484/hall-2f0be27ed2c501/",
+      "entry": "client/entries/backup.js"
+    }
+  },
+  "files": {
+    "client/entries/backup.js": {
+      "sha256": "d0e0e124075e40b7adf3a878c50e5b677a75dade40a8f5b6ac94bc97bf92e5e8",
+      "bytes": 16572,
+      "settings": {
+        "h5_origin": 1,
+        "backup_origin": 1
+      }
+    },
+    "client/entries/cn.js": {
+      "sha256": "58266b10308fb635d5bb8b5388aaa169d66ea7ae5ebeb8f9282e18e51c5f288f",
+      "bytes": 16568,
+      "settings": {
+        "cn_origin": 1,
+        "h5_origin": 1
+      }
+    },
+    "client/entries/h5.js": {
+      "sha256": "21fd15a484928c6ae512e0a4e435102c6db4ca5fe22d133a0997f52963630341",
+      "bytes": 16568,
+      "settings": {
+        "h5_origin": 2
+      }
+    },
+    "client/hall-2f0be27ed2c501/dealer-606.jpg": {
+      "sha256": "e0767df7436f40f876fc4e0520b16d926822a717ac40de0345f5fb98ee081375",
+      "bytes": 241217,
+      "settings": {}
+    },
+    "client/hall-2f0be27ed2c501/dealer.webp": {
+      "sha256": "2749734dcc189695525b6aa014149f31efba1b082c66ba8bcd4058b0f68bcfc8",
+      "bytes": 121834,
+      "settings": {}
+    },
+    "client/hall-2f0be27ed2c501/desk.html": {
+      "sha256": "ce58398ff3709ead40b911aea2634ea7be9ae38b0a305ef1b347adeaaa9ef89f",
+      "bytes": 950407,
+      "settings": {}
+    },
+    "client/hall-2f0be27ed2c501/hall.html": {
+      "sha256": "be50767e48c40875ff70f58165b9a294cbb2e9887c09795f070faaedb4bd77ab",
+      "bytes": 21036,
+      "settings": {}
+    },
+    "client/hall-2f0be27ed2c501/roads.js": {
+      "sha256": "bcccb642ac7fe148cb3eb2db78b31e81b4da6b5d96c4e6365b474b7d6c154119",
+      "bytes": 2966,
+      "settings": {}
+    },
+    "client/hall-2f0be27ed2c501/squeeze.html": {
+      "sha256": "530e72ac068af82ecfe74dad4ccae46d2e422d6ad1ff44c9026c3d9a95eee6e3",
+      "bytes": 558425,
+      "settings": {}
+    },
+    "client/hall-2f0be27ed2c501/table.css": {
+      "sha256": "683afcda425761dfab60ea4dea7d7f81890fc4b1bedb2f3e66750426cbebe492",
+      "bytes": 37883,
+      "settings": {}
+    },
+    "client/hall-2f0be27ed2c501/table.js": {
+      "sha256": "9218c1582c007827c52257e382ab9b84520dc5ad245790da1ce34d7501bb30f0",
+      "bytes": 87234,
+      "settings": {}
+    },
+    "client/shared/606-notices.js": {
+      "sha256": "3d9a7afaae442e3daabb24441b7a9bd8abe4974d4bbbf8c48db8c3c7fa6342c3",
+      "bytes": 7295,
+      "settings": {}
+    },
+    "server/company-iis/App_Data/b002-company-open-flex.sql": {
+      "sha256": "6e860d99ff3e5a019ab76f8e4286358d06cffda37cbf588d2dc64c09967eebce",
+      "bytes": 2675,
+      "settings": {
+        "legacy_member": 2,
+        "account_table": 4,
+        "order_table": 6,
+        "changes_table": 1,
+        "ledger_table": 1,
+        "lock_namespace": 1,
+        "legacy_channel": 5
+      }
+    },
+    "server/company-iis/App_Data/b002-company-settle-flex.sql": {
+      "sha256": "88960ef76ba7ba26e107d454a350fb96fccf5a74001a69cd138d4cc47ab1ad9d",
+      "bytes": 3174,
+      "settings": {
+        "legacy_member": 10,
+        "account_table": 3,
+        "order_table": 2,
+        "changes_table": 1,
+        "ledger_table": 4,
+        "lock_namespace": 1,
+        "legacy_channel": 3
+      }
+    },
+    "server/company-iis/App_Data/hall-company-open.sql": {
+      "sha256": "3e814ae363da8010018f28b5a81c34aaf5eb167d7d1438c1e02f35d431174098",
+      "bytes": 2749,
+      "settings": {
+        "account_table": 4,
+        "order_table": 6,
+        "changes_table": 1,
+        "ledger_table": 1,
+        "lock_namespace": 1,
+        "hall_channel": 5
+      }
+    },
+    "server/company-iis/App_Data/hall-company-settle.sql": {
+      "sha256": "69d304c95ff410725af475dca9533ddf0764b64879fbd157bb6fc1402cef7e9d",
+      "bytes": 3263,
+      "settings": {
+        "account_table": 3,
+        "order_table": 2,
+        "changes_table": 1,
+        "ledger_table": 4,
+        "lock_namespace": 1,
+        "hall_channel": 3
+      }
+    },
+    "server/company-iis/B002Settle.ashx": {
+      "sha256": "d2b154aa449707c4fd7c7bc8f66d945d1c939f81699e98ee618be7fd4813cc4a",
+      "bytes": 10687,
+      "settings": {
+        "identity_url": 1,
+        "gateway_ipv4": 1,
+        "legacy_member": 3
+      }
+    },
+    "server/gateway/proof.py": {
+      "sha256": "131ac979b1f94d556f6eb64ceb1df09814ae98f731eb9f3084a97adbd0170ca8",
+      "bytes": 1250,
+      "settings": {
+        "sign_file": 1,
+        "socket_file": 1
+      }
+    },
+    "server/hk/b002_receipts.py": {
+      "sha256": "74c69b23ce30d9696a007f87f7c38c124bd80755a914323910131e7297f90076",
+      "bytes": 3456,
+      "settings": {
+        "legacy_member": 1
+      }
+    },
+    "server/hk/baccarat-hall.py": {
+      "sha256": "139de3440943af16a50f72d700e8bc2945ead542099ba25e4a27960fe9a5e646",
+      "bytes": 38339,
+      "settings": {
+        "lan_ipv4": 1
+      }
+    },
+    "server/hk/baccarat-inventory.py": {
+      "sha256": "742d4275b9e76fcac7d1e1405f9aa8075ce1aae694b4c826acaf492ea5000685",
+      "bytes": 14099,
+      "settings": {}
+    },
+    "server/hk/baccarat-lan.py": {
+      "sha256": "cc0239981e3e92be9a800ebbc99f865380fc88982b8e41ce64ec5c7a56e65f4a",
+      "bytes": 21905,
+      "settings": {}
+    },
+    "server/hk/company_table.py": {
+      "sha256": "d9cfd99f544d2e56556a72e0eb1c5bd952e6bfcc0a313ac05491a90c3f34db65",
+      "bytes": 7057,
+      "settings": {
+        "legacy_member": 2
+      }
+    },
+    "server/hk/formal_server.py": {
+      "sha256": "6ed5f0fc5c408009502075ff28b868f6c6aa3387b92e1be294bb8b7987ff1913",
+      "bytes": 9755,
+      "settings": {
+        "cn_origin": 1,
+        "h5_origin": 1,
+        "backup_origin": 1,
+        "wallet_url": 1,
+        "legacy_member": 5
+      }
+    },
+    "server/hk/hall_ledger.py": {
+      "sha256": "1658a90abe20798e263c01051aa22abef3e8c066087a5cc660f9090aed9be735",
+      "bytes": 9846,
+      "settings": {}
+    },
+    "server/hk/hall_tables.py": {
+      "sha256": "3931ad8638939d99d2ad8f864055203266e5ef0be1b4adfda96498d253bc23c7",
+      "bytes": 15289,
+      "settings": {}
+    },
+    "server/hk/hall_wallet.py": {
+      "sha256": "e8b01301648882f042319aae367820da907957ad56363f0e769aff3935a9762d",
+      "bytes": 8206,
+      "settings": {}
+    }
+  }
+}

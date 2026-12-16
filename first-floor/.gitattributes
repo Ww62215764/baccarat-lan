@@ -1,0 +1,4 @@
+# Preserve byte-exact snapshot checksums in Windows clones.
+* -text
+*.jpg binary
+*.webp binary

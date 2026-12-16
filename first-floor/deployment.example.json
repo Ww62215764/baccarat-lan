@@ -1,0 +1,19 @@
+{
+  "cn_origin": "https://cn.example.invalid",
+  "h5_origin": "https://h5.example.invalid",
+  "backup_origin": "https://backup.example.invalid",
+  "wallet_url": "https://wallet.example.invalid/B002Settle.ashx",
+  "identity_url": "https://identity.example.invalid/member/status",
+  "gateway_ipv4": "192.0.2.81",
+  "lan_ipv4": "192.0.2.82",
+  "legacy_member": "900000001",
+  "sign_file": "/etc/example-edge/signing.pem",
+  "socket_file": "/run/example-edge/verification.sock",
+  "account_table": "dbo.ExampleWallet",
+  "order_table": "dbo.ExampleTransfer",
+  "changes_table": "ExampleAudit.dbo.BalanceChanges",
+  "ledger_table": "ExampleLedger.dbo.ChannelEntries",
+  "lock_namespace": "ExampleWalletLock:",
+  "hall_channel": "EXAMPLE_HALL",
+  "legacy_channel": "EXAMPLE_B002"
+}
