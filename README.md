@@ -1,8 +1,17 @@
 # 一楼百家乐
 
-**[当前 108 桌客户端与服务端源码](first-floor/)** · [接入与离线验证](first-floor/README.md) · [下载整个仓库](https://github.com/Ww62215764/baccarat-lan/archive/refs/heads/main.zip)
+**[108 桌客户端与服务端源码 · 2026-12-16](first-floor/)** · [接入与离线验证](first-floor/README.md) · [下载整个仓库](https://github.com/Ww62215764/baccarat-lan/archive/refs/heads/main.zip)
 
-2026-12-16 同步。`first-floor/` 包含三条线路的客户端、牌桌与咪牌、香港服务、网关和公司原单接口。公开代码使用示例参数，实际部署资料单独保管。
+## 服务端版本核对
+
+- **2026-12-16 仓库版**　[服务端源码快照](https://github.com/Ww62215764/baccarat-lan/tree/10c8e1025b19dba2d0aeca2fa61a4da49d51784f/first-floor/server)（`10c8e102`）。下载本仓库得到这一版源码。
+- **2026-12-17 技术交付版**　`server.7z`，本仓库仅记录原包校验值，未收录该版源码。
+
+技术交付原包的 SHA-256 为 `E2B4795F5B81266C27C3B6E8CBB3B989F5B172786C9397CDC77C640223DB9BD4`。
+
+维护前请核对文件校验值和实际部署记录。交付日期不能用来判断线上版本。
+
+`first-floor/` 包含三条线路的客户端、牌桌与咪牌、香港服务、网关和公司原单接口。公开代码使用示例参数，实际部署资料单独保管。
 
 从仓库根目录运行 `python -B first-floor/tools/verify.py --tests` 可执行离线验证。下方 `work/` 保留原来的局域网演示与测试工具。
 
